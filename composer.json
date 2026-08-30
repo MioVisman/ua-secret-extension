@@ -1,0 +1,40 @@
+{
+    "name": "miovisman/ua-secret-extension",
+    "type": "forkbb-extension",
+    "description": "This extension for additional protection of admins (and any other users) by adding a secret to the browser's user agent.",
+    "homepage": "https://forkbb.org/",
+    "version": "1.0.0",
+    "time": "2026-08-30",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Visman",
+            "email": "mio.visman@yandex.ru",
+            "homepage": "https://github.com/MioVisman"
+        }
+    ],
+    "require": {
+        "php": ">=8.2.0",
+        "forkbb/forkbb": ">=0.0099"
+    },
+    "extra": {
+        "display-name": "User Agent secret extension",
+        "requirements": {
+            "php": ">=8.2.0",
+            "forkbb": ">=99"
+        },
+        "autoload": [
+            {
+                "prefix": "MioVisman\\UASecretExtension\\",
+                "path": "src/"
+            }
+        ],
+        "events" : [
+            {
+                "name": "Controllers\\Primary:check:after",
+                "priority": 10,
+                "listener": "\\MioVisman\\UASecretExtension\\Listeners\\Listener1"
+            }
+        ]
+    }
+}
