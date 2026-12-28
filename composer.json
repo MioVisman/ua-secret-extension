@@ -3,8 +3,8 @@
     "type": "forkbb-extension",
     "description": "This extension for additional protection of admins (and any other users) by adding a secret to the browser's user agent.",
     "homepage": "https://forkbb.org/",
-    "version": "1.0.0",
-    "time": "2026-08-30",
+    "version": "1.1.0",
+    "time": "2026-12-28",
     "license": "MIT",
     "authors": [
         {

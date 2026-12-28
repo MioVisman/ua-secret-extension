@@ -12,6 +12,7 @@ namespace MioVisman\UASecretExtension\Listeners;
 
 use ForkBB\Core\Event;
 use ForkBB\Core\EventListener;
+use RuntimeException;
 
 class Listener1 extends EventListener
 {
@@ -31,12 +32,38 @@ class Listener1 extends EventListener
         }
 
         $secrets = include $file;
+        $id      = $this->c->user->id;
 
-        if (
-            isset($secrets[$this->c->user->id])
-            && false === \strpos(FORK_UA, $secrets[$this->c->user->id])
-        ) {
-            $event->page = $this->c->Message->message('No confirm redirect', false, 403, [], true);
+        if (isset($secrets[$id])) {
+            $raw = $secrets[$id];
+            $and = false !== \strpos($raw, '&&');
+            $or  = false !== \strpos($raw, '||');
+
+            if ($and && $or) {
+                throw new RuntimeException("The secret for user number {$id} contains both && and || as delimiters.");
+            }
+
+            $rules = \array_filter(\explode($and ? '&&' : '||', $raw)); // элементов содержащих пустые строки или строки состоящие из одного символа 0 тут не будет
+            $ok    = $and;
+
+            foreach ($rules as $rule) {
+                $result = false !== \strpos(FORK_UA, $rule);
+
+                if ($and && ! $result) {
+                    $ok = false;
+
+                    break;
+
+                } elseif ($result && ! $and) {
+                    $ok = true;
+
+                    break;
+                }
+            }
+
+            if (false === $ok) {
+                $event->page = $this->c->Message->message('No confirm redirect', false, 403, [], true);
+            }
         }
 
         return true;
